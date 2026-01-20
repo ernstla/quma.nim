@@ -236,6 +236,28 @@ sql/
 Circular includes are detected at runtime and raise `TemplateError` with the
 include chain for debugging.
 
+## Debug Output (Echo Mode)
+
+Enable echo mode to print executed SQL statements to stdout for debugging:
+
+```nim
+let db = initDatabase("sqlite:///:memory:", store, echo = true)
+let cur = db.cursor()
+
+cur.exec("SELECT * FROM users WHERE id = ?", [toArgValue(42)])
+# Prints:
+# --------------------------------------------------
+# SELECT * FROM users WHERE id = 42
+```
+
+When echo is enabled:
+- A separator line (`--------------------------------------------------`) precedes each query
+- Placeholders (`?` or `$n`) are replaced with their bound values for readability
+- Strings are quoted and escaped (e.g., `'it''s a test'`)
+- NULL, booleans, and numbers are displayed as SQL literals
+
+This output is for debugging only and should not be used for query execution.
+
 ## Embedded Scripts and Overrides
 
 Downstream applications can embed SQL at compile time and overlay local
