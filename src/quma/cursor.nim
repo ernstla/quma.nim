@@ -1,7 +1,7 @@
 {.experimental: "dotOperators".}
 {.experimental: "callOperator".}
 
-import std/[macros, os, tables, sets, strutils]
+import std/[macros, os, tables, sets, strutils, terminal]
 
 import ./args
 import ./backend
@@ -55,8 +55,8 @@ proc echoSql(cur: Cursor, sql: string, origin = "") =
   if cur.db.echo:
     stdout.write("\n")
     if origin.len > 0:
-      echo "-- ", origin
-    echo "-".repeat(50)
+      stdout.styledWriteLine(fgCyan, "-- ", origin)
+    stdout.styledWriteLine(styleDim, "-".repeat(50))
     echo sql
 
 proc echoSql(cur: Cursor, sql: string, bindValues: openArray[ArgValue], origin = "") =
@@ -64,8 +64,8 @@ proc echoSql(cur: Cursor, sql: string, bindValues: openArray[ArgValue], origin =
   if cur.db.echo:
     stdout.write("\n")
     if origin.len > 0:
-      echo "-- ", origin
-    echo "-".repeat(50)
+      stdout.styledWriteLine(fgCyan, "-- ", origin)
+    stdout.styledWriteLine(styleDim, "-".repeat(50))
     echo mogrify(sql, bindValues)
 
 proc exec*(cur: Cursor, sqlText: string) =
