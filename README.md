@@ -246,13 +246,22 @@ let cur = db.cursor()
 
 cur.exec("SELECT * FROM users WHERE id = ?", [toArgValue(42)])
 # Prints:
+#
 # --------------------------------------------------
 # SELECT * FROM users WHERE id = 42
+
+discard cur.users.getById(id = 1, name = "Alice").all()
+# Prints:
+#
+# -- users/getById.sql
+# --------------------------------------------------
+# SELECT id FROM users WHERE id = 1 AND name = 'Alice'
 ```
 
 When echo is enabled:
-- A separator line (`--------------------------------------------------`) precedes each query
-- Placeholders (`?` or `$n`) are replaced with their bound values for readability
+- A blank line precedes each query for readability
+- Script-based queries show the source filename as a SQL comment
+- Placeholders (`?` or `$n`) are replaced with their bound values
 - Strings are quoted and escaped (e.g., `'it''s a test'`)
 - NULL, booleans, and numbers are displayed as SQL literals
 

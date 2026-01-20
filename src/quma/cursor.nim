@@ -50,15 +50,21 @@ proc close*(cur: Cursor) =
 proc execBackend(cur: Cursor, sql: string, bindValues: seq[ArgValue]): seq[Row] =
   cur.db.backend.execPrepared(cur.conn, sql, bindValues)
 
-proc echoSql(cur: Cursor, sql: string) =
+proc echoSql(cur: Cursor, sql: string, origin = "") =
   ## Prints SQL to stdout if echo is enabled on the database.
   if cur.db.echo:
+    stdout.write("\n")
+    if origin.len > 0:
+      echo "-- ", origin
     echo "-".repeat(50)
     echo sql
 
-proc echoSql(cur: Cursor, sql: string, bindValues: openArray[ArgValue]) =
+proc echoSql(cur: Cursor, sql: string, bindValues: openArray[ArgValue], origin = "") =
   ## Prints mogrified SQL to stdout if echo is enabled on the database.
   if cur.db.echo:
+    stdout.write("\n")
+    if origin.len > 0:
+      echo "-- ", origin
     echo "-".repeat(50)
     echo mogrify(sql, bindValues)
 
@@ -371,5 +377,5 @@ method execute*(cur: Cursor, scriptId: ScriptId, scriptArgs: ScriptArgs): seq[Ro
     bindValues.add filteredNamed[name]
 
   let rows = cur.execBackend(compiled.sql, bindValues)
-  cur.echoSql(compiled.sql, bindValues)
+  cur.echoSql(compiled.sql, bindValues, script.origin)
   rows
